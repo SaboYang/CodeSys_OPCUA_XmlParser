@@ -9,7 +9,7 @@ using CodeSys_OPCUA_XmlParser.Core;
 
 namespace CodeSys_OPCUA_XmlParser.UI;
 
-public partial class CodeSys_OPCUA_XmlParserBrowserForm : Form
+public partial class BrowserForm : Form
 {
     private static readonly object TreePlaceholderTag = new object();
     private TextBox _fileTextBox = null!;
@@ -32,6 +32,7 @@ public partial class CodeSys_OPCUA_XmlParserBrowserForm : Form
         CheckPathExists = true
     };
     private readonly string _initialPath;
+    private readonly IDocumentSessionLoader _sessionLoader;
     private Button _loadButton = null!;
     private Button _searchButton = null!;
     public string ConfirmedFullPath { get; private set; } = string.Empty;
@@ -57,17 +58,22 @@ public partial class CodeSys_OPCUA_XmlParserBrowserForm : Form
     private List<DeviceTreeNodeModel> _nodesCurrentLevel = new();
     private string _nodesCurrentBreadcrumb = string.Empty;
 
-    public CodeSys_OPCUA_XmlParserBrowserForm()
-        : this(GetDefaultInitialPath(), null, null)
+    public BrowserForm()
+        : this(GetDefaultInitialPath(), CachedDocumentSessionLoader.Shared, null, null)
     {
     }
 
-    public CodeSys_OPCUA_XmlParserBrowserForm(DocumentSession session)
-        : this(session, null, null)
+    public BrowserForm(DocumentSession session)
+        : this(session, CachedDocumentSessionLoader.Shared, null, null)
     {
     }
 
-    public CodeSys_OPCUA_XmlParserBrowserForm(DocumentSession session, Control? footerControl, Action<SelectionContext>? selectionChanged)
+    public BrowserForm(DocumentSession session, Control? footerControl, Action<SelectionContext>? selectionChanged)
+        : this(session, CachedDocumentSessionLoader.Shared, footerControl, selectionChanged)
+    {
+    }
+
+    public BrowserForm(DocumentSession session, IDocumentSessionLoader? sessionLoader, Control? footerControl, Action<SelectionContext>? selectionChanged)
     {
         if (session is null)
         {
@@ -75,28 +81,34 @@ public partial class CodeSys_OPCUA_XmlParserBrowserForm : Form
         }
 
         _initialPath = session.SourcePath;
+        _sessionLoader = sessionLoader ?? CachedDocumentSessionLoader.Shared;
         _footerControl = footerControl;
         _selectionChanged = selectionChanged;
         InitializeComponent();
         ApplySession(session);
     }
 
-    public CodeSys_OPCUA_XmlParserBrowserForm(Control? footerControl)
-        : this(GetDefaultInitialPath(), footerControl, null)
+    public BrowserForm(Control? footerControl)
+        : this(GetDefaultInitialPath(), CachedDocumentSessionLoader.Shared, footerControl, null)
     {
     }
 
-    public CodeSys_OPCUA_XmlParserBrowserForm(string initialPath)
-        : this(initialPath, null, null)
+    public BrowserForm(string initialPath)
+        : this(initialPath, CachedDocumentSessionLoader.Shared, null, null)
     {
     }
 
-    public CodeSys_OPCUA_XmlParserBrowserForm(Control? footerControl, Action<SelectionContext>? selectionChanged)
-        : this(GetDefaultInitialPath(), footerControl, selectionChanged)
+    public BrowserForm(Control? footerControl, Action<SelectionContext>? selectionChanged)
+        : this(GetDefaultInitialPath(), CachedDocumentSessionLoader.Shared, footerControl, selectionChanged)
     {
     }
 
-    public CodeSys_OPCUA_XmlParserBrowserForm(string initialPath, Control? footerControl, Action<SelectionContext>? selectionChanged)
+    public BrowserForm(string initialPath, Control? footerControl, Action<SelectionContext>? selectionChanged)
+        : this(initialPath, CachedDocumentSessionLoader.Shared, footerControl, selectionChanged)
+    {
+    }
+
+    public BrowserForm(string initialPath, IDocumentSessionLoader? sessionLoader, Control? footerControl, Action<SelectionContext>? selectionChanged)
     {
         if (initialPath is null)
         {
@@ -104,6 +116,7 @@ public partial class CodeSys_OPCUA_XmlParserBrowserForm : Form
         }
 
         _initialPath = initialPath;
+        _sessionLoader = sessionLoader ?? CachedDocumentSessionLoader.Shared;
         _footerControl = footerControl;
         _selectionChanged = selectionChanged;
         InitializeComponent();
@@ -651,7 +664,7 @@ public partial class CodeSys_OPCUA_XmlParserBrowserForm : Form
         SetBusy(true);
         try
         {
-            DocumentSession session = await System.Threading.Tasks.Task.Run(() => DocumentCache.Shared.GetOrLoad(path, sourcePath => DocumentSessionFactory.Create(sourcePath)));
+            DocumentSession session = await System.Threading.Tasks.Task.Run(() => _sessionLoader.Load(path));
             ApplySession(session);
         }
         catch (Exception ex)

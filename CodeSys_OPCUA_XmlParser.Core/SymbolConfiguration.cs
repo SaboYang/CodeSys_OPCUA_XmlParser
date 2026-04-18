@@ -36,6 +36,12 @@ public sealed class SymbolConfigurationParserOptions
     /// 获取或设置根节点路径前缀。
     /// </summary>
     public string RootNodePrefix { get; set; } = DefaultRootNodePrefix;
+
+    /// <summary>
+    /// 鑾峰彇鎴栬缃被鍨嬬粨鏋勬爲鐨勮В鏋愬櫒銆?
+    /// </summary>
+    public IList<ITypeDefinitionElementParser> TypeDefinitionParsers { get; } =
+        new List<ITypeDefinitionElementParser>(TypeDefinitionParserRegistry.Default.Parsers);
 }
 
 /// <summary>
@@ -92,7 +98,7 @@ public static class SymbolConfigurationParser
 
         SymbolConfigurationDocument document = new SymbolConfigurationDocument();
         ParseHeader(root, document, ns);
-        ParseTypeList(root, document, ns);
+        ParseTypeList(root, document, ns, options.TypeDefinitionParsers);
         ParseNodeList(root, document, ns, options.RootNodePrefix);
         return document;
     }
@@ -124,7 +130,11 @@ public static class SymbolConfigurationParser
         }
     }
 
-    private static void ParseTypeList(XElement root, SymbolConfigurationDocument document, XNamespace ns)
+    private static void ParseTypeList(
+        XElement root,
+        SymbolConfigurationDocument document,
+        XNamespace ns,
+        IList<ITypeDefinitionElementParser> parsers)
     {
         XElement? typeList = root.Element(ns + "TypeList");
         if (typeList is null)
@@ -134,17 +144,15 @@ public static class SymbolConfigurationParser
 
         foreach (XElement element in typeList.Elements())
         {
-            switch (element.Name.LocalName)
+            foreach (ITypeDefinitionElementParser parser in parsers)
             {
-                case "TypeSimple":
-                    ParseTypeSimple(element, document);
-                    break;
-                case "TypeArray":
-                    ParseTypeArray(element, document, ns);
-                    break;
-                case "TypeUserDef":
-                    ParseTypeUserDef(element, document, ns);
-                    break;
+                if (!parser.CanParse(element))
+                {
+                    continue;
+                }
+
+                parser.Parse(element, ns, document);
+                break;
             }
         }
     }

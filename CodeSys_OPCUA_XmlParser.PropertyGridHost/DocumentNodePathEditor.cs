@@ -3,7 +3,7 @@ using System.ComponentModel;
 using System.Drawing.Design;
 using System.Windows.Forms;
 using CodeSys_OPCUA_XmlParser.UI;
-using BrowserForm = CodeSys_OPCUA_XmlParser.UI.CodeSys_OPCUA_XmlParserBrowserForm;
+using BrowserForm = CodeSys_OPCUA_XmlParser.UI.BrowserForm;
 
 namespace CodeSys_OPCUA_XmlParser.PropertyGridHost;
 
@@ -38,6 +38,7 @@ public sealed class DocumentNodePathEditor : UITypeEditor
 
         using (BrowserForm browser = new BrowserForm(
             sessionProvider.DocumentSession,
+            CachedDocumentSessionLoader.Shared,
             footerLabel,
             selection =>
             {

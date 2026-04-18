@@ -41,23 +41,23 @@ internal static class Program
         try
         {
             DocumentSession session = DocumentCache.Shared.GetOrLoad(initialPath, sourcePath => DocumentSessionFactory.Create(sourcePath));
-            return new CodeSys_OPCUA_XmlParserBrowserForm(session, footerControl, selectionChanged);
+            return new BrowserForm(session, CachedDocumentSessionLoader.Shared, footerControl, selectionChanged);
         }
         catch (FileNotFoundException)
         {
-            return new CodeSys_OPCUA_XmlParserBrowserForm(initialPath, footerControl, selectionChanged);
+            return new BrowserForm(initialPath, CachedDocumentSessionLoader.Shared, footerControl, selectionChanged);
         }
         catch (InvalidDataException)
         {
-            return new CodeSys_OPCUA_XmlParserBrowserForm(initialPath, footerControl, selectionChanged);
+            return new BrowserForm(initialPath, CachedDocumentSessionLoader.Shared, footerControl, selectionChanged);
         }
         catch (IOException)
         {
-            return new CodeSys_OPCUA_XmlParserBrowserForm(initialPath, footerControl, selectionChanged);
+            return new BrowserForm(initialPath, CachedDocumentSessionLoader.Shared, footerControl, selectionChanged);
         }
         catch (UnauthorizedAccessException)
         {
-            return new CodeSys_OPCUA_XmlParserBrowserForm(initialPath, footerControl, selectionChanged);
+            return new BrowserForm(initialPath, CachedDocumentSessionLoader.Shared, footerControl, selectionChanged);
         }
     }
 

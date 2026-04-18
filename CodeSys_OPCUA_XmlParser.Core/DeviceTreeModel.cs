@@ -54,18 +54,25 @@ public static class DeviceTreeBuilder
     /// <exception cref="ArgumentNullException">document 为空。</exception>
     public static List<DeviceTreeNodeModel> Build(SymbolConfigurationDocument document)
     {
+        return Build(document, DeviceTreeBuildOptions.Default);
+    }
+
+    /// <summary>
+    /// 从文档生成树形模型。
+    /// </summary>
+    /// <param name="document">符号配置文档。</param>
+    /// <param name="options">树构建参数。</param>
+    /// <returns>根节点列表。</returns>
+    /// <exception cref="ArgumentNullException">document 为 <c>null</c>。</exception>
+    public static List<DeviceTreeNodeModel> Build(SymbolConfigurationDocument document, DeviceTreeBuildOptions? options)
+    {
         if (document is null)
         {
             throw new ArgumentNullException(nameof(document));
         }
 
-        List<DeviceTreeNodeModel> roots = new List<DeviceTreeNodeModel>();
-        foreach (NodeDefinition rootNode in document.RootNodes)
-        {
-            roots.Add(BuildNode(rootNode, string.Empty, document, new HashSet<string>(StringComparer.Ordinal)));
-        }
-
-        return roots;
+        options ??= DeviceTreeBuildOptions.Default;
+        return DeviceTreeBuildPipeline.Build(document, options);
     }
 
     private static DeviceTreeNodeModel BuildNode(

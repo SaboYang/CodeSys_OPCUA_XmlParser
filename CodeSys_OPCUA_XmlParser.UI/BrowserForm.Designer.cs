@@ -4,7 +4,7 @@ using System.Windows.Forms;
 
 namespace CodeSys_OPCUA_XmlParser.UI;
 
-public partial class CodeSys_OPCUA_XmlParserBrowserForm
+public partial class BrowserForm
 {
     private IContainer components = null!;
 
