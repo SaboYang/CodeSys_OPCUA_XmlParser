@@ -2,9 +2,9 @@
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace DeviceXmlParser.Demo;
+namespace DeviceXmlParser.UI;
 
-partial class MainForm
+public partial class MainForm
 {
     private IContainer components = null!;
 

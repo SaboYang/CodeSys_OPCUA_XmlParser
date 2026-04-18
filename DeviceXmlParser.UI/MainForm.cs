@@ -7,9 +7,9 @@ using System.Text;
 using System.Windows.Forms;
 using DeviceXmlParser.Core;
 
-namespace DeviceXmlParser.Demo;
+namespace DeviceXmlParser.UI;
 
-internal partial class MainForm : Form
+public partial class MainForm : Form
 {
     private static readonly object TreePlaceholderTag = new object();
     private TextBox _fileTextBox = null!;
@@ -34,8 +34,8 @@ internal partial class MainForm : Form
     private readonly string _initialPath;
     private Button _loadButton = null!;
     private Button _searchButton = null!;
-    private Button _confirmButton = null!;
     public string ConfirmedFullPath { get; private set; } = string.Empty;
+    private readonly Control? _footerControl;
     private SplitContainer _mainSplit = null!;
     private SplitContainer _rightSplit = null!;
     private TabControl _rightTabs = null!;
@@ -56,13 +56,24 @@ internal partial class MainForm : Form
     private string _nodesCurrentBreadcrumb = string.Empty;
 
     public MainForm()
-        : this(GetDefaultInitialPath())
+        : this(GetDefaultInitialPath(), null)
+    {
+    }
+
+    public MainForm(Control? footerControl)
+        : this(GetDefaultInitialPath(), footerControl)
     {
     }
 
     public MainForm(string initialPath)
+        : this(initialPath, null)
+    {
+    }
+
+    public MainForm(string initialPath, Control? footerControl)
     {
         _initialPath = initialPath;
+        _footerControl = footerControl;
         InitializeComponent();
     }
     private static string GetDefaultInitialPath()
@@ -501,32 +512,19 @@ internal partial class MainForm : Form
         });
         stack.Controls.Add(previewGroup);
 
-        var buttonPanel = new FlowLayoutPanel
+        var footerPanel = new Panel
         {
             AutoSize = false,
-            Height = 38,
-            FlowDirection = FlowDirection.RightToLeft,
-            WrapContents = false,
-            Padding = new Padding(0, 6, 0, 0),
-            Margin = new Padding(0)
+            Height = 56,
+            Margin = new Padding(0, 6, 0, 0)
         };
+        if (_footerControl is not null)
+        {
+            _footerControl.Dock = DockStyle.Fill;
+            footerPanel.Controls.Add(_footerControl);
+        }
+        stack.Controls.Add(footerPanel);
 
-        _confirmButton = new Button
-        {
-            Text = "确认",
-            AutoSize = true,
-            Enabled = false
-        };
-        _confirmButton.Click += (_, __) =>
-        {
-            if (_treeView.SelectedNode?.Tag is DeviceTreeNodeModel model)
-            {
-                ConfirmedFullPath = model.FullPath;
-                SetStatus("已确认: " + model.FullPath);
-            }
-        };
-        buttonPanel.Controls.Add(_confirmButton);
-        stack.Controls.Add(buttonPanel);
         stack.SizeChanged += (_, __) => AdjustStackChildWidths(stack);
         AdjustStackChildWidths(stack);
 
@@ -732,7 +730,6 @@ internal partial class MainForm : Form
         if (model is null)
         {
             ClearDetails();
-            _confirmButton.Enabled = false;
             return;
         }
 
@@ -747,7 +744,6 @@ internal partial class MainForm : Form
             _addressTextBox.Text = model.DirectAddress;
             _childrenTextBox.Text = model.Children.Count.ToString();
             _previewBox.Text = DeviceTreePreviewFormatter.FormatShallow(model);
-            _confirmButton.Enabled = model.IsLeaf;
         });
 
     }
@@ -763,7 +759,6 @@ internal partial class MainForm : Form
         _addressTextBox.Text = string.Empty;
         _childrenTextBox.Text = string.Empty;
         _previewBox.Clear();
-        _confirmButton.Enabled = false;
     }
 
     private static string BuildDocumentSummary(SymbolConfigurationDocument document)
