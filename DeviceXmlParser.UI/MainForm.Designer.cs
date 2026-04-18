@@ -12,6 +12,7 @@ public partial class MainForm
     {
         if (disposing)
         {
+            ReleaseInjectedObjects();
             components?.Dispose();
         }
 

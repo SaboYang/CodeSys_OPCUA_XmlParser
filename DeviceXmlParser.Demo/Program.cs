@@ -20,10 +20,18 @@ internal static class Program
         Application.SetCompatibleTextRenderingDefault(false);
 
         string initialPath = args.Length > 0 && IsSupportedInputPath(args[0]) ? args[0] : DefaultInputPath;
-        Application.Run(new MainForm(initialPath, BuildFooterControl()));
+        Label footerLabel = BuildFooterLabel();
+        Action<SelectionContext> selectionChanged = context =>
+        {
+            footerLabel.Text = $"{context.Node.FullPath} | 叶子: {(context.IsLeaf ? "是" : "否")}";
+            if (context.IsLeaf)
+                context.Form.Close();
+        };
+
+        Application.Run(new MainForm(initialPath, footerLabel, selectionChanged));
     }
 
-    private static Control BuildFooterControl()
+    private static Label BuildFooterLabel()
     {
         return new Label
         {
@@ -37,7 +45,7 @@ internal static class Program
     private static bool IsSupportedInputPath(string path)
     {
         return File.Exists(path)
-            && (path.EndsWith(".xml", StringComparison.OrdinalIgnoreCase)
-                || path.EndsWith(".Device.xml", StringComparison.OrdinalIgnoreCase));
+               && (path.EndsWith(".xml", StringComparison.OrdinalIgnoreCase)
+                   || path.EndsWith(".Device.xml", StringComparison.OrdinalIgnoreCase));
     }
 }

@@ -35,7 +35,8 @@ public partial class MainForm : Form
     private Button _loadButton = null!;
     private Button _searchButton = null!;
     public string ConfirmedFullPath { get; private set; } = string.Empty;
-    private readonly Control? _footerControl;
+    private Control? _footerControl;
+    private Action<SelectionContext>? _selectionChanged;
     private SplitContainer _mainSplit = null!;
     private SplitContainer _rightSplit = null!;
     private TabControl _rightTabs = null!;
@@ -56,24 +57,30 @@ public partial class MainForm : Form
     private string _nodesCurrentBreadcrumb = string.Empty;
 
     public MainForm()
-        : this(GetDefaultInitialPath(), null)
+        : this(GetDefaultInitialPath(), null, null)
     {
     }
 
     public MainForm(Control? footerControl)
-        : this(GetDefaultInitialPath(), footerControl)
+        : this(GetDefaultInitialPath(), footerControl, null)
     {
     }
 
     public MainForm(string initialPath)
-        : this(initialPath, null)
+        : this(initialPath, null, null)
     {
     }
 
-    public MainForm(string initialPath, Control? footerControl)
+    public MainForm(Control? footerControl, Action<SelectionContext>? selectionChanged)
+        : this(GetDefaultInitialPath(), footerControl, selectionChanged)
+    {
+    }
+
+    public MainForm(string initialPath, Control? footerControl, Action<SelectionContext>? selectionChanged)
     {
         _initialPath = initialPath;
         _footerControl = footerControl;
+        _selectionChanged = selectionChanged;
         InitializeComponent();
     }
     private static string GetDefaultInitialPath()
@@ -744,6 +751,7 @@ public partial class MainForm : Form
             _addressTextBox.Text = model.DirectAddress;
             _childrenTextBox.Text = model.Children.Count.ToString();
             _previewBox.Text = DeviceTreePreviewFormatter.FormatShallow(model);
+            RaiseSelectionChanged(model);
         });
 
     }
@@ -759,6 +767,17 @@ public partial class MainForm : Form
         _addressTextBox.Text = string.Empty;
         _childrenTextBox.Text = string.Empty;
         _previewBox.Clear();
+    }
+
+    private void RaiseSelectionChanged(DeviceTreeNodeModel model)
+    {
+        Action<SelectionContext>? selectionChanged = _selectionChanged;
+        if (selectionChanged is null)
+        {
+            return;
+        }
+
+        selectionChanged(new SelectionContext(this, model, model.IsLeaf));
     }
 
     private static string BuildDocumentSummary(SymbolConfigurationDocument document)
@@ -1200,6 +1219,21 @@ public partial class MainForm : Form
         {
             _statusLabel.Text = message;
         }
+    }
+
+    private void ReleaseInjectedObjects()
+    {
+        if (_footerControl is not null)
+        {
+            Control? parent = _footerControl.Parent;
+            if (parent is not null)
+            {
+                parent.Controls.Remove(_footerControl);
+            }
+            _footerControl = null;
+        }
+
+        _selectionChanged = null;
     }
 
 
