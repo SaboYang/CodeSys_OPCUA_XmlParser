@@ -9,6 +9,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DeviceXmlParser.Core", "Dev
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DeviceXmlParser.UI", "DeviceXmlParser.UI\DeviceXmlParser.UI.csproj", "{B5AF6B6F-7D5F-4E69-90B6-9C1E6D3E9F31}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DeviceXmlParser.PropertyGridHost", "DeviceXmlParser.PropertyGridHost\DeviceXmlParser.PropertyGridHost.csproj", "{E4A1A2A3-7C5A-4B56-9D2B-3D1E1B55E2C8}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -23,6 +25,10 @@ Global
 		{B5AF6B6F-7D5F-4E69-90B6-9C1E6D3E9F31}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{B5AF6B6F-7D5F-4E69-90B6-9C1E6D3E9F31}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{B5AF6B6F-7D5F-4E69-90B6-9C1E6D3E9F31}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E4A1A2A3-7C5A-4B56-9D2B-3D1E1B55E2C8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E4A1A2A3-7C5A-4B56-9D2B-3D1E1B55E2C8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E4A1A2A3-7C5A-4B56-9D2B-3D1E1B55E2C8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E4A1A2A3-7C5A-4B56-9D2B-3D1E1B55E2C8}.Release|Any CPU.Build.0 = Release|Any CPU
 		{7D2F60A6-8E26-4BE8-9B0D-0A8C06D90A21}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{7D2F60A6-8E26-4BE8-9B0D-0A8C06D90A21}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{7D2F60A6-8E26-4BE8-9B0D-0A8C06D90A21}.Release|Any CPU.ActiveCfg = Release|Any CPU
