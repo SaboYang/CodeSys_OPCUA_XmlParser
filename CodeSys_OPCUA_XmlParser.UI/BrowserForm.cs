@@ -36,6 +36,10 @@ public partial class BrowserForm : Form
     private Button _loadButton = null!;
     private Button _searchButton = null!;
     public string ConfirmedFullPath { get; private set; } = string.Empty;
+    /// <summary>
+    /// 在文档成功加载并刷新界面后触发。
+    /// </summary>
+    public event EventHandler<DocumentSessionLoadedEventArgs>? DocumentReloaded;
     private Control? _footerControl;
     private Action<SelectionContext>? _selectionChanged;
     private DocumentSession? _documentSession;
@@ -666,6 +670,7 @@ public partial class BrowserForm : Form
         {
             DocumentSession session = await System.Threading.Tasks.Task.Run(() => _sessionLoader.Load(path));
             ApplySession(session);
+            RaiseDocumentReloaded(session);
         }
         catch (Exception ex)
         {
@@ -1314,7 +1319,17 @@ public partial class BrowserForm : Form
         }
 
         _selectionChanged = null;
+        DocumentReloaded = null;
         _documentSession = null;
+    }
+
+    /// <summary>
+    /// 触发文档会话加载完成事件。
+    /// </summary>
+    /// <param name="session">成功加载的文档会话。</param>
+    private void RaiseDocumentReloaded(DocumentSession session)
+    {
+        DocumentReloaded?.Invoke(this, new DocumentSessionLoadedEventArgs(session));
     }
 
 

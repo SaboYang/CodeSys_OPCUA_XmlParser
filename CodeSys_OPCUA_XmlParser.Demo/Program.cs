@@ -35,30 +35,53 @@ internal static class Program
     /// </summary>
     private static Form CreateEditor(
         string initialPath,
-        Control footerControl,
+        Label footerLabel,
         Action<SelectionContext> selectionChanged)
     {
         try
         {
             DocumentSession session = DocumentCache.Shared.GetOrLoad(initialPath, sourcePath => DocumentSessionFactory.Create(sourcePath));
-            return new BrowserForm(session, CachedDocumentSessionLoader.Shared, footerControl, selectionChanged);
+            BrowserForm browser = new BrowserForm(session, CachedDocumentSessionLoader.Shared, footerLabel, selectionChanged);
+            HookDocumentReloaded(browser, footerLabel);
+            return browser;
         }
         catch (FileNotFoundException)
         {
-            return new BrowserForm(initialPath, CachedDocumentSessionLoader.Shared, footerControl, selectionChanged);
+            BrowserForm browser = new BrowserForm(initialPath, CachedDocumentSessionLoader.Shared, footerLabel, selectionChanged);
+            HookDocumentReloaded(browser, footerLabel);
+            return browser;
         }
         catch (InvalidDataException)
         {
-            return new BrowserForm(initialPath, CachedDocumentSessionLoader.Shared, footerControl, selectionChanged);
+            BrowserForm browser = new BrowserForm(initialPath, CachedDocumentSessionLoader.Shared, footerLabel, selectionChanged);
+            HookDocumentReloaded(browser, footerLabel);
+            return browser;
         }
         catch (IOException)
         {
-            return new BrowserForm(initialPath, CachedDocumentSessionLoader.Shared, footerControl, selectionChanged);
+            BrowserForm browser = new BrowserForm(initialPath, CachedDocumentSessionLoader.Shared, footerLabel, selectionChanged);
+            HookDocumentReloaded(browser, footerLabel);
+            return browser;
         }
         catch (UnauthorizedAccessException)
         {
-            return new BrowserForm(initialPath, CachedDocumentSessionLoader.Shared, footerControl, selectionChanged);
+            BrowserForm browser = new BrowserForm(initialPath, CachedDocumentSessionLoader.Shared, footerLabel, selectionChanged);
+            HookDocumentReloaded(browser, footerLabel);
+            return browser;
         }
+    }
+
+    /// <summary>
+    /// 订阅浏览器窗体的重新加载事件，并把结果回写到宿主扩展区。
+    /// </summary>
+    /// <param name="browser">浏览器窗体。</param>
+    /// <param name="footerLabel">宿主扩展区标签。</param>
+    private static void HookDocumentReloaded(BrowserForm browser, Label footerLabel)
+    {
+        browser.DocumentReloaded += (_, e) =>
+        {
+            footerLabel.Text = $"{Path.GetFileName(e.Session.SourcePath)} 已重新加载 | 类型: {e.Session.Document.Types.Count} | 根节点: {e.Session.Document.RootNodes.Count}";
+        };
     }
 
     private static Label BuildFooterLabel()

@@ -1,6 +1,7 @@
 using System;
 using System.ComponentModel;
 using System.Drawing.Design;
+using System.IO;
 using System.Windows.Forms;
 using CodeSys_OPCUA_XmlParser.UI;
 using BrowserForm = CodeSys_OPCUA_XmlParser.UI.BrowserForm;
@@ -56,6 +57,12 @@ public sealed class DocumentNodePathEditor : UITypeEditor
                 selection.Form.Close();
             }))
         {
+            browser.DocumentReloaded += (_, e) =>
+            {
+                footerLabel.Text = "已重新加载: " + Path.GetFileName(e.Session.SourcePath) +
+                                   " | 根节点: " + e.Session.Roots.Count;
+            };
+
             if (browser.ShowDialog() == DialogResult.OK)
             {
                 return selectedPath;
