@@ -1,7 +1,7 @@
 using System.ComponentModel;
-using DeviceXmlParser.UI;
+using CodeSys_OPCUA_XmlParser.UI;
 
-namespace DeviceXmlParser.PropertyGridHost;
+namespace CodeSys_OPCUA_XmlParser.PropertyGridHost;
 
 /// <summary>
 /// PropertyGrid 中的示例配置对象。

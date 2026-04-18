@@ -1,7 +1,7 @@
 using System;
 using System.Windows.Forms;
 
-namespace DeviceXmlParser.PropertyGridHost;
+namespace CodeSys_OPCUA_XmlParser.PropertyGridHost;
 
 internal static class Program
 {

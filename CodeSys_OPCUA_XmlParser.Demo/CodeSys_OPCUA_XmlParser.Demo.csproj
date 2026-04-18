@@ -6,11 +6,11 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
-    <AssemblyName>DeviceXmlParser.PropertyGridHost</AssemblyName>
-    <RootNamespace>DeviceXmlParser.PropertyGridHost</RootNamespace>
+    <AssemblyName>CodeSys_OPCUA_XmlParser.Demo</AssemblyName>
+    <RootNamespace>CodeSys_OPCUA_XmlParser.Demo</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\DeviceXmlParser.UI\DeviceXmlParser.UI.csproj" />
+    <ProjectReference Include="..\CodeSys_OPCUA_XmlParser.UI\CodeSys_OPCUA_XmlParser.UI.csproj" />
   </ItemGroup>
 </Project>

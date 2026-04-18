@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 
-namespace DeviceXmlParser.Core;
+namespace CodeSys_OPCUA_XmlParser.Core;
 
 /// <summary>
 /// 解析后用于 UI 展示的树节点模型。

@@ -2,13 +2,13 @@ using System;
 using System.ComponentModel;
 using System.Drawing.Design;
 using System.Windows.Forms;
-using DeviceXmlParser.UI;
-using BrowserForm = DeviceXmlParser.UI.MainForm;
+using CodeSys_OPCUA_XmlParser.UI;
+using BrowserForm = CodeSys_OPCUA_XmlParser.UI.CodeSys_OPCUA_XmlParserBrowserForm;
 
-namespace DeviceXmlParser.PropertyGridHost;
+namespace CodeSys_OPCUA_XmlParser.PropertyGridHost;
 
 /// <summary>
-/// 将 DeviceXmlParser 浏览器作为 PropertyGrid 的编辑器。
+/// 将 CodeSys_OPCUA_XmlParser 浏览器作为 PropertyGrid 的编辑器。
 /// </summary>
 public sealed class DocumentNodePathEditor : UITypeEditor
 {

@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using DeviceXmlParser.Core;
+using CodeSys_OPCUA_XmlParser.Core;
 
-namespace DeviceXmlParser.UI;
+namespace CodeSys_OPCUA_XmlParser.UI;
 
 /// <summary>
 /// 表示一个可复用的文档会话，宿主和编辑器可以共享它以避免重复解析。

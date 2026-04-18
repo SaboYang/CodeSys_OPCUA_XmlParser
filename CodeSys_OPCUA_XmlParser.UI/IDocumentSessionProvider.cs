@@ -1,4 +1,4 @@
-namespace DeviceXmlParser.UI;
+namespace CodeSys_OPCUA_XmlParser.UI;
 
 /// <summary>
 /// 提供可复用文档会话的宿主契约。

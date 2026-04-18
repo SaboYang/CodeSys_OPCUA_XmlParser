@@ -5,7 +5,7 @@ using System.IO;
 using System.Text;
 using System.Xml.Linq;
 
-namespace DeviceXmlParser.Core;
+namespace CodeSys_OPCUA_XmlParser.Core;
 
 /// <summary>
 /// 配置符号配置文件的解析参数。

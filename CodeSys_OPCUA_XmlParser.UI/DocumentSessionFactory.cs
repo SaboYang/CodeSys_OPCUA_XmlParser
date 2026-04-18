@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using DeviceXmlParser.Core;
+using CodeSys_OPCUA_XmlParser.Core;
 
-namespace DeviceXmlParser.UI;
+namespace CodeSys_OPCUA_XmlParser.UI;
 
 /// <summary>
 /// 从文件构建可复用的文档会话。

@@ -1,7 +1,7 @@
 using System.Windows.Forms;
-using DeviceXmlParser.Core;
+using CodeSys_OPCUA_XmlParser.Core;
 
-namespace DeviceXmlParser.UI;
+namespace CodeSys_OPCUA_XmlParser.UI;
 
 /// <summary>
 /// UI 层节点选中上下文。

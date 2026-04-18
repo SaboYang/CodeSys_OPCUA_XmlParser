@@ -4,7 +4,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
-    <AssemblyName>DeviceXmlParser.Core</AssemblyName>
-    <RootNamespace>DeviceXmlParser.Core</RootNamespace>
+    <AssemblyName>CodeSys_OPCUA_XmlParser.Core</AssemblyName>
+    <RootNamespace>CodeSys_OPCUA_XmlParser.Core</RootNamespace>
   </PropertyGroup>
 </Project>

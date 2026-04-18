@@ -1,18 +1,18 @@
-# DeviceXmlParser.PropertyGridHost
+# CodeSys_OPCUA_XmlParser.PropertyGridHost
 
-这是一个给 `PropertyGrid` 使用的宿主示例，用来把 `DeviceXmlParser.UI` 里的树浏览器作为自定义编辑器打开，并在选中叶子节点后把完整路径回传给宿主对象。
+这是一个给 `PropertyGrid` 使用的宿主示例，用来把 `CodeSys_OPCUA_XmlParser.UI` 里的树浏览器作为自定义编辑器打开，并在选中叶子节点后把完整路径回传给宿主对象。
 
 ## 功能
 
 - 宿主先加载并缓存一次 `DocumentSession`
 - `PropertyGrid` 绑定一个带 `UITypeEditor` 的属性
-- 点击属性右侧按钮后，打开 `DeviceXmlParser.UI.MainForm`
+- 点击属性右侧按钮后，打开 `CodeSys_OPCUA_XmlParser.UI.MainForm`
 - 在浏览器里选中叶子节点后，自动关闭并回填完整路径
 
 ## 运行方式
 
-1. 打开解决方案 `DeviceXmlParser.sln`
-2. 将启动项目设为 `DeviceXmlParser.PropertyGridHost`
+1. 打开解决方案 `CodeSys_OPCUA_XmlParser.sln`
+2. 将启动项目设为 `CodeSys_OPCUA_XmlParser.PropertyGridHost`
 3. 运行程序
 4. 在宿主窗体里找到 `SelectedNodePath` 属性，点击右侧按钮打开浏览器
 5. 选中一个叶子节点，关闭后路径会自动回填到 `PropertyGrid`
@@ -24,7 +24,7 @@
 ```csharp
 using System;
 using System.Windows.Forms;
-using DeviceXmlParser.UI;
+using CodeSys_OPCUA_XmlParser.UI;
 
 public sealed class MainForm : Form
 {
@@ -64,14 +64,14 @@ public sealed class MainForm : Form
   - `SelectedNodePath` 属性上挂了自定义编辑器
 - `DocumentNodePathEditor`
   - `PropertyGrid` 编辑器实现
-  - 打开 `DeviceXmlParser.UI.MainForm`
+  - 打开 `CodeSys_OPCUA_XmlParser.UI.MainForm`
   - 在叶子节点回传时把路径写回属性
 
 ## 自定义接入
 
 如果你要把它接进自己的项目，可以照这个顺序做：
 
-1. 引用 `DeviceXmlParser.UI`
+1. 引用 `CodeSys_OPCUA_XmlParser.UI`
 2. 在宿主启动时创建或获取一个 `DocumentSession`
 3. 定义一个实现了 `IDocumentSessionProvider` 的配置类
 4. 在要编辑的字符串属性上挂 `UITypeEditor`

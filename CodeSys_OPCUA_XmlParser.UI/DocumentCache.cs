@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 
-namespace DeviceXmlParser.UI;
+namespace CodeSys_OPCUA_XmlParser.UI;
 
 /// <summary>
 /// 基于文件签名缓存文档会话，减少重复解析。

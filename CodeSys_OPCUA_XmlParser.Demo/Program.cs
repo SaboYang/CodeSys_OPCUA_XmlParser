@@ -2,9 +2,9 @@ using System;
 using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
-using DeviceXmlParser.UI;
+using CodeSys_OPCUA_XmlParser.UI;
 
-namespace DeviceXmlParser.Demo;
+namespace CodeSys_OPCUA_XmlParser.Demo;
 
 internal static class Program
 {
@@ -41,23 +41,23 @@ internal static class Program
         try
         {
             DocumentSession session = DocumentCache.Shared.GetOrLoad(initialPath, sourcePath => DocumentSessionFactory.Create(sourcePath));
-            return new MainForm(session, footerControl, selectionChanged);
+            return new CodeSys_OPCUA_XmlParserBrowserForm(session, footerControl, selectionChanged);
         }
         catch (FileNotFoundException)
         {
-            return new MainForm(initialPath, footerControl, selectionChanged);
+            return new CodeSys_OPCUA_XmlParserBrowserForm(initialPath, footerControl, selectionChanged);
         }
         catch (InvalidDataException)
         {
-            return new MainForm(initialPath, footerControl, selectionChanged);
+            return new CodeSys_OPCUA_XmlParserBrowserForm(initialPath, footerControl, selectionChanged);
         }
         catch (IOException)
         {
-            return new MainForm(initialPath, footerControl, selectionChanged);
+            return new CodeSys_OPCUA_XmlParserBrowserForm(initialPath, footerControl, selectionChanged);
         }
         catch (UnauthorizedAccessException)
         {
-            return new MainForm(initialPath, footerControl, selectionChanged);
+            return new CodeSys_OPCUA_XmlParserBrowserForm(initialPath, footerControl, selectionChanged);
         }
     }
 

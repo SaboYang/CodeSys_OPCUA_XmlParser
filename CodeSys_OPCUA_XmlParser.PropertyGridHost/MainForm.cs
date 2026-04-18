@@ -2,9 +2,9 @@ using System;
 using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
-using DeviceXmlParser.UI;
+using CodeSys_OPCUA_XmlParser.UI;
 
-namespace DeviceXmlParser.PropertyGridHost;
+namespace CodeSys_OPCUA_XmlParser.PropertyGridHost;
 
 /// <summary>
 /// PropertyGrid 宿主示例窗体。

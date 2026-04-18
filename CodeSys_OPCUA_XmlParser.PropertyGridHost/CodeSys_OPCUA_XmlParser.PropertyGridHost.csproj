@@ -1,16 +1,16 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <OutputType>Library</OutputType>
+    <OutputType>WinExe</OutputType>
     <TargetFramework>net48</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
-    <AssemblyName>DeviceXmlParser.UI</AssemblyName>
-    <RootNamespace>DeviceXmlParser.UI</RootNamespace>
+    <AssemblyName>CodeSys_OPCUA_XmlParser.PropertyGridHost</AssemblyName>
+    <RootNamespace>CodeSys_OPCUA_XmlParser.PropertyGridHost</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\DeviceXmlParser.Core\DeviceXmlParser.Core.csproj" />
+    <ProjectReference Include="..\CodeSys_OPCUA_XmlParser.UI\CodeSys_OPCUA_XmlParser.UI.csproj" />
   </ItemGroup>
 </Project>
