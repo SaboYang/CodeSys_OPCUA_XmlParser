@@ -48,8 +48,12 @@ public partial class MainForm
 
         Controls.Add(root);
 
-        Load += async (_, __) => await LoadDocumentAsync();
-        Shown += (_, __) => ApplyInitialSplitterDistances();
+        Load += async (_, __) => await EnsureInitialDocumentLoadedAsync();
+        Shown += (_, __) =>
+        {
+            ApplyInitialSplitterDistances();
+            EnsureSelectionAfterShow();
+        };
 
         ResumeLayout(false);
         PerformLayout();

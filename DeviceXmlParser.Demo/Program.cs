@@ -24,11 +24,41 @@ internal static class Program
         Action<SelectionContext> selectionChanged = context =>
         {
             footerLabel.Text = $"{context.Node.FullPath} | 叶子: {(context.IsLeaf ? "是" : "否")}";
-            if (context.IsLeaf)
-                context.Form.Close();
         };
 
-        Application.Run(new MainForm(initialPath, footerLabel, selectionChanged));
+        Form form = CreateEditor(initialPath, footerLabel, selectionChanged);
+        Application.Run(form);
+    }
+
+    /// <summary>
+    /// 构建编辑器窗体，优先复用已缓存的文档会话。
+    /// </summary>
+    private static Form CreateEditor(
+        string initialPath,
+        Control footerControl,
+        Action<SelectionContext> selectionChanged)
+    {
+        try
+        {
+            DocumentSession session = DocumentCache.Shared.GetOrLoad(initialPath, sourcePath => DocumentSessionFactory.Create(sourcePath));
+            return new MainForm(session, footerControl, selectionChanged);
+        }
+        catch (FileNotFoundException)
+        {
+            return new MainForm(initialPath, footerControl, selectionChanged);
+        }
+        catch (InvalidDataException)
+        {
+            return new MainForm(initialPath, footerControl, selectionChanged);
+        }
+        catch (IOException)
+        {
+            return new MainForm(initialPath, footerControl, selectionChanged);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return new MainForm(initialPath, footerControl, selectionChanged);
+        }
     }
 
     private static Label BuildFooterLabel()

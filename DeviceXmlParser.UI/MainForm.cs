@@ -37,6 +37,7 @@ public partial class MainForm : Form
     public string ConfirmedFullPath { get; private set; } = string.Empty;
     private Control? _footerControl;
     private Action<SelectionContext>? _selectionChanged;
+    private DocumentSession? _documentSession;
     private SplitContainer _mainSplit = null!;
     private SplitContainer _rightSplit = null!;
     private TabControl _rightTabs = null!;
@@ -61,6 +62,25 @@ public partial class MainForm : Form
     {
     }
 
+    public MainForm(DocumentSession session)
+        : this(session, null, null)
+    {
+    }
+
+    public MainForm(DocumentSession session, Control? footerControl, Action<SelectionContext>? selectionChanged)
+    {
+        if (session is null)
+        {
+            throw new ArgumentNullException(nameof(session));
+        }
+
+        _initialPath = session.SourcePath;
+        _footerControl = footerControl;
+        _selectionChanged = selectionChanged;
+        InitializeComponent();
+        ApplySession(session);
+    }
+
     public MainForm(Control? footerControl)
         : this(GetDefaultInitialPath(), footerControl, null)
     {
@@ -78,6 +98,11 @@ public partial class MainForm : Form
 
     public MainForm(string initialPath, Control? footerControl, Action<SelectionContext>? selectionChanged)
     {
+        if (initialPath is null)
+        {
+            throw new ArgumentNullException(nameof(initialPath));
+        }
+
         _initialPath = initialPath;
         _footerControl = footerControl;
         _selectionChanged = selectionChanged;
@@ -600,9 +625,23 @@ public partial class MainForm : Form
         }
     }
 
+    private async System.Threading.Tasks.Task EnsureInitialDocumentLoadedAsync()
+    {
+        if (_documentSession is not null)
+        {
+            return;
+        }
+
+        await LoadDocumentAsync();
+    }
+
     private async System.Threading.Tasks.Task LoadDocumentAsync()
     {
-        string path = _fileTextBox.Text.Trim();
+        await LoadDocumentFromPathAsync(_fileTextBox.Text.Trim());
+    }
+
+    private async System.Threading.Tasks.Task LoadDocumentFromPathAsync(string path)
+    {
         if (!File.Exists(path))
         {
             SetStatus("文件不存在: " + path);
@@ -612,46 +651,12 @@ public partial class MainForm : Form
         SetBusy(true);
         try
         {
-            SymbolConfigurationDocument document = await System.Threading.Tasks.Task.Run(() => SymbolConfigurationParser.Parse(path));
-            List<DeviceTreeNodeModel> roots = await System.Threading.Tasks.Task.Run(() => DeviceTreeBuilder.Build(document));
-
-            _document = document;
-            _roots = roots;
-            if (_documentGrid is not null)
-            {
-                _documentGrid.SelectedObject = document;
-            }
-            if (_documentSummaryBox is not null)
-            {
-                _documentSummaryBox.Text = BuildDocumentSummary(document);
-            }
-
-            RenderTree();
-            PopulateDocumentLists(document, roots);
-            if (_treeView.Nodes.Count > 0)
-            {
-                _treeView.SelectedNode = _treeView.Nodes[0];
-            }
-
-            SetStatus($"已加载 {Path.GetFileName(path)} | 类型 {document.Types.Count} | 根节点 {document.RootNodes.Count} | 视图节点 {CountNodes(roots)}");
+            DocumentSession session = await System.Threading.Tasks.Task.Run(() => DocumentCache.Shared.GetOrLoad(path, sourcePath => DocumentSessionFactory.Create(sourcePath)));
+            ApplySession(session);
         }
         catch (Exception ex)
         {
-            _document = null;
-            _roots = new List<DeviceTreeNodeModel>();
-            if (_documentGrid is not null)
-            {
-                _documentGrid.SelectedObject = null;
-            }
-            if (_documentSummaryBox is not null)
-            {
-                _documentSummaryBox.Clear();
-            }
-            ClearDocumentLists();
-            _treeView.BeginUpdate();
-            _treeView.Nodes.Clear();
-            _treeView.EndUpdate();
-            ClearDetails();
+            ClearSessionState();
             SetStatus("加载失败: " + ex.Message);
             MessageBox.Show(this, ex.ToString(), "解析失败", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
@@ -754,6 +759,68 @@ public partial class MainForm : Form
             RaiseSelectionChanged(model);
         });
 
+    }
+
+    private void ApplySession(DocumentSession session)
+    {
+        _documentSession = session;
+        _document = session.Document;
+        _roots = session.Roots;
+        if (_fileTextBox is not null)
+        {
+            _fileTextBox.Text = session.SourcePath;
+        }
+        if (_documentGrid is not null)
+        {
+            _documentGrid.SelectedObject = _document;
+        }
+        if (_documentSummaryBox is not null)
+        {
+            _documentSummaryBox.Text = BuildDocumentSummary(_document);
+        }
+
+        RenderTree();
+        PopulateDocumentLists(_document, _roots);
+        if (IsHandleCreated && _treeView.Nodes.Count > 0)
+        {
+            _treeView.SelectedNode = _treeView.Nodes[0];
+        }
+        else
+        {
+            ClearDetails();
+        }
+
+        SetStatus($"已加载 {Path.GetFileName(session.SourcePath)} | 类型 {session.Document.Types.Count} | 根节点 {session.Document.RootNodes.Count} | 视图节点 {CountNodes(_roots)}");
+    }
+
+    private void ClearSessionState()
+    {
+        _documentSession = null;
+        _document = null;
+        _roots = new List<DeviceTreeNodeModel>();
+        if (_documentGrid is not null)
+        {
+            _documentGrid.SelectedObject = null;
+        }
+        if (_documentSummaryBox is not null)
+        {
+            _documentSummaryBox.Clear();
+        }
+        ClearDocumentLists();
+        _treeView.BeginUpdate();
+        _treeView.Nodes.Clear();
+        _treeView.EndUpdate();
+        ClearDetails();
+    }
+
+    private void EnsureSelectionAfterShow()
+    {
+        if (_treeView is null || _treeView.SelectedNode is not null || _treeView.Nodes.Count == 0)
+        {
+            return;
+        }
+
+        _treeView.SelectedNode = _treeView.Nodes[0];
     }
 
     private void ClearDetails()
@@ -1234,6 +1301,7 @@ public partial class MainForm : Form
         }
 
         _selectionChanged = null;
+        _documentSession = null;
     }
 
 
