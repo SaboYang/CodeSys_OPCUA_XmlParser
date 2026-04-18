@@ -285,23 +285,44 @@ public static class DeviceTreePreviewFormatter
     /// <exception cref="ArgumentNullException">node 为空。</exception>
     public static string Format(DeviceTreeNodeModel node)
     {
+        return Format(node, int.MaxValue);
+    }
+
+    /// <summary>
+    /// 格式化树模型为浅层预览文本，只展开直接子节点。
+    /// </summary>
+    /// <param name="node">树节点。</param>
+    /// <returns>格式化后的文本。</returns>
+    /// <exception cref="ArgumentNullException">node 为空。</exception>
+    public static string FormatShallow(DeviceTreeNodeModel node)
+    {
+        return Format(node, 1);
+    }
+
+    private static string Format(DeviceTreeNodeModel node, int maxDepth)
+    {
         if (node is null)
         {
             throw new ArgumentNullException(nameof(node));
         }
 
         StringBuilder builder = new StringBuilder();
-        Append(builder, node, 0);
+        Append(builder, node, 0, maxDepth);
         return builder.ToString();
     }
 
-    private static void Append(StringBuilder builder, DeviceTreeNodeModel node, int depth)
+    private static void Append(StringBuilder builder, DeviceTreeNodeModel node, int depth, int maxDepth)
     {
         builder.Append(' ', depth * 2);
         builder.AppendLine(node.FullPath);
+        if (depth >= maxDepth)
+        {
+            return;
+        }
+
         foreach (DeviceTreeNodeModel child in node.Children)
         {
-            Append(builder, child, depth + 1);
+            Append(builder, child, depth + 1, maxDepth);
         }
     }
 }

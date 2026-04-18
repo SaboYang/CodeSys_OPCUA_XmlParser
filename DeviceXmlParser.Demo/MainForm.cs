@@ -746,7 +746,7 @@ internal partial class MainForm : Form
             _accessTextBox.Text = model.Access;
             _addressTextBox.Text = model.DirectAddress;
             _childrenTextBox.Text = model.Children.Count.ToString();
-            _previewBox.Text = DeviceTreePreviewFormatter.Format(model);
+            _previewBox.Text = DeviceTreePreviewFormatter.FormatShallow(model);
             _confirmButton.Enabled = model.IsLeaf;
         });
 
